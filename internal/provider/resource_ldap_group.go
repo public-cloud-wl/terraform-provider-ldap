@@ -187,6 +187,24 @@ func resourceLDAPGroupCreate(d *schema.ResourceData, meta interface{}) error {
 		log.Printf("[DEBUG] Attribute being added to LDAP request: %s: %+v", attribute.Type, attribute.Vals)
 	}
 	if err := client.Add(request); err != nil {
+		if ldapErr, ok := err.(*ldap.Error); ok && ldapErr.ResultCode == ldap.LDAPResultReferral {
+			var urls []string
+			if ldapErr.Packet != nil && len(ldapErr.Packet.Children) >= 2 {
+				response := ldapErr.Packet.Children[1]
+				for _, child := range response.Children {
+					if child.Tag == 3 {
+						for _, uriChild := range child.Children {
+							if uri, ok := uriChild.Value.(string); ok {
+								urls = append(urls, uri)
+							}
+						}
+					}
+				}
+			}
+			log.Printf("[ERROR] ldap_group::create - Referral error (Code 10) encountered while creating group %q. Referral URLs: %v", dn, urls)
+			return fmt.Errorf("LDAP Referral Error (Code 10) encountered while creating group %q. Referral URLs: %v. Original error: %w", dn, urls, err)
+		}
+
 		log.Printf("[ERROR] Error while creating LDAP group with DN: %s. Error: %s", dn, err)
 		return err
 	}
