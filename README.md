@@ -59,6 +59,26 @@ resource "ldap_object" "foo" {
 
 The Bind User must have write access for resource creation to succeed.
 
+### LDAPS through a local tunnel
+
+When connecting through a local port-forward, use `tls_server_name` to verify the
+certificate against the LDAP server's DNS name while connecting to `localhost`:
+
+```hcl
+provider "ldap" {
+  ldap_host        = "localhost"
+  ldap_port        = 1636
+  tls              = true
+  tls_server_name  = "ldap.example.org"
+}
+```
+
+For LDAPS, certificate verification remains enabled by default. The
+`tls_server_name` setting controls both TLS SNI and the certificate hostname
+check; when omitted, it defaults to `ldap_host`. It can also be set with the
+`LDAP_TLS_SERVER_NAME` environment variable. `tls_insecure = true` disables
+certificate verification.
+
 ## Features
 
 This provider is feature complete.
@@ -85,5 +105,9 @@ Then merge this file into your existing ```.tf``` file(s).
 
 ## Limitations
 
-This provider supports TLS, but certificate verification is not enabled yet; all
-connections are through TCP, no UDP support yet.
+The provider supports LDAPS (`tls`) and StartTLS (`start_tls`). For LDAPS,
+certificate verification is enabled by default; `tls_server_name` overrides the
+hostname used for SNI and certificate verification, and defaults to
+`ldap_host`. Setting `tls_insecure = true` disables certificate verification.
+The StartTLS connection currently skips certificate verification. LDAP
+connections use TCP only; UDP is not supported.

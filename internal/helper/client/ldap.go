@@ -29,14 +29,23 @@ func DialAndBind(c *Config) (*ldap.Conn, error) {
 	return conn, nil
 }
 
+func tlsConfig(c *Config) *tls.Config {
+	serverName := c.TLSServerName
+	if serverName == "" {
+		serverName = c.LDAPHost
+	}
+
+	return &tls.Config{
+		ServerName:         serverName,
+		InsecureSkipVerify: c.TLSInsecure,
+	}
+}
+
 func dial(c *Config) (*ldap.Conn, error) {
 	uri := fmt.Sprintf("%s:%d", c.LDAPHost, c.LDAPPort)
 
 	if c.TLS {
-		return ldap.DialTLS("tcp", uri, &tls.Config{
-			ServerName:         c.LDAPHost,
-			InsecureSkipVerify: c.TLSInsecure,
-		})
+		return ldap.DialTLS("tcp", uri, tlsConfig(c))
 	}
 
 	conn, err := ldap.Dial("tcp", uri)
