@@ -6,7 +6,8 @@ type Config struct {
 	BindUser     string
 	BindPassword string
 
-	StartTLS    bool
-	TLS         bool
-	TLSInsecure bool
+	StartTLS      bool
+	TLS           bool
+	TLSInsecure   bool
+	TLSServerName string
 }

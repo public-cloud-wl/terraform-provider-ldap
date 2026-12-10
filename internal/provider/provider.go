@@ -60,6 +60,12 @@ func Provider() *schema.Provider {
 				DefaultFunc: schema.EnvDefaultFunc("LDAP_TLS_INSECURE", false),
 				Description: "Don't verify server TLS certificate (default: false).",
 			},
+			"tls_server_name": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				DefaultFunc: schema.EnvDefaultFunc("LDAP_TLS_SERVER_NAME", ""),
+				Description: "Server name used for TLS SNI and certificate verification (defaults to ldap_host).",
+			},
 			"invalid_attribute_values": {
 				Type:        schema.TypeMap,
 				Optional:    true,
@@ -84,13 +90,14 @@ func Provider() *schema.Provider {
 
 func configureProvider(d *schema.ResourceData) (interface{}, error) {
 	config := &client.Config{
-		LDAPHost:     d.Get("ldap_host").(string),
-		LDAPPort:     d.Get("ldap_port").(int),
-		BindUser:     d.Get("bind_user").(string),
-		BindPassword: d.Get("bind_password").(string),
-		StartTLS:     d.Get("start_tls").(bool),
-		TLS:          d.Get("tls").(bool),
-		TLSInsecure:  d.Get("tls_insecure").(bool),
+		LDAPHost:      d.Get("ldap_host").(string),
+		LDAPPort:      d.Get("ldap_port").(int),
+		BindUser:      d.Get("bind_user").(string),
+		BindPassword:  d.Get("bind_password").(string),
+		StartTLS:      d.Get("start_tls").(bool),
+		TLS:           d.Get("tls").(bool),
+		TLSInsecure:   d.Get("tls_insecure").(bool),
+		TLSServerName: d.Get("tls_server_name").(string),
 	}
 
 	connection, err := client.DialAndBind(config)
