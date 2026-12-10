@@ -64,7 +64,7 @@ func Provider() *schema.Provider {
 				Type:        schema.TypeString,
 				Optional:    true,
 				DefaultFunc: schema.EnvDefaultFunc("LDAP_TLS_SERVER_NAME", ""),
-				Description: "Server name used for LDAPS SNI and certificate verification (defaults to ldap_host).",
+				Description: "Server name used for TLS SNI and certificate verification (defaults to ldap_host).",
 			},
 			"invalid_attribute_values": {
 				Type:        schema.TypeMap,

@@ -73,9 +73,9 @@ provider "ldap" {
 }
 ```
 
-For LDAPS, certificate verification remains enabled by default. The
-`tls_server_name` setting controls both TLS SNI and the certificate hostname
-check; when omitted, it defaults to `ldap_host`. It can also be set with the
+Certificate verification remains enabled by default. The `tls_server_name`
+setting controls TLS SNI and the certificate hostname check; when omitted, it
+defaults to `ldap_host`. It can also be set with the
 `LDAP_TLS_SERVER_NAME` environment variable. `tls_insecure = true` disables
 certificate verification.
 
@@ -105,9 +105,8 @@ Then merge this file into your existing ```.tf``` file(s).
 
 ## Limitations
 
-The provider supports LDAPS (`tls`) and StartTLS (`start_tls`). For LDAPS,
-certificate verification is enabled by default; `tls_server_name` overrides the
+The provider supports LDAPS (`tls`) and StartTLS (`start_tls`). Certificate
+verification is enabled by default for both; `tls_server_name` overrides the
 hostname used for SNI and certificate verification, and defaults to
 `ldap_host`. Setting `tls_insecure = true` disables certificate verification.
-The StartTLS connection currently skips certificate verification. LDAP
-connections use TCP only; UDP is not supported.
+LDAP connections use TCP only; UDP is not supported.

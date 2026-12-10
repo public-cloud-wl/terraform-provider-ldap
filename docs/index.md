@@ -45,4 +45,4 @@ provider "ldap" {
 - `start_tls` (Boolean) Upgrade TLS to secure the connection (default: false).
 - `tls` (Boolean) Enable TLS encryption for LDAP (LDAPS) (default: false).
 - `tls_insecure` (Boolean) Don't verify server TLS certificate (default: false).
-- `tls_server_name` (String) Server name used for LDAPS SNI and certificate verification (defaults to ldap_host).
+- `tls_server_name` (String) Server name used for TLS SNI and certificate verification (defaults to ldap_host).

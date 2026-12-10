@@ -54,9 +54,7 @@ func dial(c *Config) (*ldap.Conn, error) {
 	}
 
 	if c.StartTLS {
-		err = conn.StartTLS(&tls.Config{
-			InsecureSkipVerify: true,
-		})
+		err = conn.StartTLS(tlsConfig(c))
 		if err != nil {
 			return nil, err
 		}
